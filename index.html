@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1HW</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;800&display=swap" rel="stylesheet">
+
+<style>
+* {margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  background:black;
+  color:white;
+  font-family:'Orbitron';
+  overflow-x:hidden;
+}
+
+/* LOGIN OVERLAY */
+#loginOverlay {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:999;
+}
+
+.login-box {
+  text-align:center;
+}
+
+.logo {
+  font-size:120px;
+  text-shadow:0 0 40px white,0 0 100px white;
+  margin-bottom:20px;
+}
+
+.login-btn {
+  padding:15px 40px;
+  border:2px solid white;
+  background:none;
+  color:white;
+  font-size:18px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.login-btn:hover {
+  background:white;
+  color:black;
+  box-shadow:0 0 20px white;
+}
+
+/* MAIN CONTENT */
+.main {
+  display:none;
+}
+
+/* NAV */
+.nav {
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  padding:20px;
+  border-bottom:1px solid white;
+}
+
+.nav a {
+  color:white;
+  text-decoration:none;
+}
+
+/* HERO */
+.hero {
+  height:80vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+.hero h1 {
+  font-size:120px;
+  text-shadow:0 0 50px white;
+}
+
+.hero p {
+  margin-top:20px;
+  opacity:0.7;
+}
+
+/* SECTIONS */
+.section {
+  padding:80px 20px;
+  text-align:center;
+}
+
+.cards {
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+
+.card {
+  border:1px solid white;
+  padding:30px;
+  width:220px;
+  transition:0.3s;
+}
+
+.card:hover {
+  box-shadow:0 0 20px white;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <div class="logo">1HW</div>
+    <p style="margin-bottom:20px;">its just minecraft</p>
+
+    <a href="https://onehw-backend.onrender.com/login">
+      <button class="login-btn">CONNECT WITH DISCORD</button>
+    </a>
+  </div>
+</div>
+
+<!-- MAIN SITE -->
+<div class="main" id="mainContent">
+
+  <div class="nav">
+    <a href="index.html">Home</a>
+    <a href="chat.html">Chat</a>
+    <a href="apply.html">Apply</a>
+  </div>
+
+  <div class="hero">
+    <h1>1HW</h1>
+    <p>its just minecraft</p>
+  </div>
+
+  <div class="section">
+    <h2>TEAM</h2>
+    <div class="cards">
+      <div class="card">Cyleaks</div>
+      <div class="card">Camzy</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>ACHIEVEMENTS</h2>
+    <p>Top Mineville faction<br>Elite PvP squad<br>Dominating servers</p>
+  </div>
+
+</div>
+
+<script>
+// HANDLE LOGIN DATA
+const params = new URLSearchParams(window.location.search);
+
+if(params.get("user")){
+  localStorage.setItem("1hw_user", params.get("user"));
+  localStorage.setItem("1hw_avatar", params.get("avatar"));
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
+
+// CHECK LOGIN
+let user = localStorage.getItem("1hw_user");
+
+if(user){
+  document.getElementById("loginOverlay").style.display = "none";
+  document.getElementById("mainContent").style.display = "block";
+}
+</script>
+
+</body>
+</html>

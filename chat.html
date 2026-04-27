@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>1HW Chat</title>
+<style>
+body {background:black;color:white;text-align:center;font-family:monospace;}
+.chat {width:80%;max-width:600px;margin:auto;border:1px solid white;}
+.chat-box {height:200px;overflow:auto;text-align:left;}
+.top {position:fixed;top:10px;right:10px;}
+</style>
+</head>
+
+<body>
+
+<a href="index.html">Home</a>
+
+<h1>Chat</h1>
+
+<a href="https://onehw-backend.onrender.com/login">
+<button>Login with Discord</button>
+</a>
+
+<div id="userBox" class="top"></div>
+
+<div class="chat">
+<div id="chatBox" class="chat-box"></div>
+<input id="msg"><button onclick="sendMsg()">send</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCrOmN0ps-P99Qk_1mS27Z0vIJvUt0-olI",
+  authDomain: "hw-6b734.firebaseapp.com",
+  databaseURL: "https://hw-6b734-default-rtdb.firebaseio.com/",
+  projectId: "hw-6b734"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const params = new URLSearchParams(window.location.search);
+
+if(params.get("user")){
+  localStorage.setItem("1hw_user", params.get("user"));
+  localStorage.setItem("1hw_avatar", params.get("avatar"));
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
+
+let user = localStorage.getItem("1hw_user") || "anon";
+let avatar = localStorage.getItem("1hw_avatar");
+
+if(user !== "anon"){
+  document.getElementById("userBox").innerHTML =
+    `<img src="${avatar}" width="40" style="border-radius:50%"> ${user}`;
+}
+
+window.sendMsg = function(){
+  let msg = document.getElementById('msg').value;
+  if(!msg) return;
+  push(ref(db,'chat'),{user,msg});
+}
+
+onChildAdded(ref(db,'chat'), data=>{
+  let d = data.val();
+  document.getElementById('chatBox').innerHTML += `> ${d.user}: ${d.msg}<br>`;
+});
+</script>
+
+</body>
+</html>
