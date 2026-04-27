@@ -1,72 +1,121 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>1HW Chat</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
-body {background:black;color:white;text-align:center;font-family:monospace;}
-.chat {width:80%;max-width:600px;margin:auto;border:1px solid white;}
-.chat-box {height:200px;overflow:auto;text-align:left;}
-.top {position:fixed;top:10px;right:10px;}
+body{margin:0;background:black;color:white;font-family:'Orbitron'}
+.nav{display:flex;justify-content:space-between;padding:20px 40px}
+.logo{font-size:28px;text-shadow:0 0 20px white}
+.login-btn{padding:10px 20px;border:1px solid white;background:none;color:white;cursor:pointer}
+.userbox{position:fixed;top:15px;right:20px}
+.chat{width:90%;max-width:900px;margin:40px auto;border:1px solid rgba(255,255,255,0.2);height:500px;display:flex;flex-direction:column}
+.messages{flex:1;overflow:auto;padding:15px}
+.msg{margin:6px 0}
+.user{color:#8f8fff}
+.input{display:flex}
+.input input{flex:1;padding:10px;background:black;border:1px solid white;color:white}
+.input button{padding:10px 20px}
 </style>
 </head>
 
 <body>
 
-<a href="index.html">Home</a>
+<div class="nav">
+  <div class="logo">1HW</div>
 
-<h1>Chat</h1>
-
-<a href="https://onehw-backend.onrender.com/login">
-<button>Login with Discord</button>
-</a>
-
-<div id="userBox" class="top"></div>
-
-<div class="chat">
-<div id="chatBox" class="chat-box"></div>
-<input id="msg"><button onclick="sendMsg()">send</button>
+  <a href="https://onehw-backend.onrender.com/login">
+    <button id="loginBtn" class="login-btn">Login with Discord</button>
+  </a>
 </div>
 
+<div class="userbox" id="userBox"></div>
+
+<div class="chat">
+  <div id="messages" class="messages"></div>
+
+  <div class="input">
+    <input id="msgInput" placeholder="Type message...">
+    <button onclick="sendMsg()">Send</button>
+  </div>
+</div>
+
+<!-- ✅ MODERN FIREBASE SDK -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCrOmN0ps-P99Qk_1mS27Z0vIJvUt0-olI",
+  apiKey: "AIzaSyCrOmN0ps-P99Qk_1mS27Z0vIJvUtO-olI",
   authDomain: "hw-6b734.firebaseapp.com",
-  databaseURL: "https://hw-6b734-default-rtdb.firebaseio.com/",
-  projectId: "hw-6b734"
+  databaseURL: "https://hw-6b734-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "hw-6b734",
+  storageBucket: "hw-6b734.firebasestorage.app",
+  messagingSenderId: "118316649709",
+  appId: "1:118316649709:web:87a33294d78d4d167b90e4",
+  measurementId: "G-S73WCK73HJ"
 };
 
+// INIT
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-const params = new URLSearchParams(window.location.search);
-
-if(params.get("user")){
-  localStorage.setItem("1hw_user", params.get("user"));
-  localStorage.setItem("1hw_avatar", params.get("avatar"));
-  window.history.replaceState({}, document.title, window.location.pathname);
-}
-
-let user = localStorage.getItem("1hw_user") || "anon";
+// USER FROM DISCORD LOGIN
+let user = localStorage.getItem("1hw_user");
 let avatar = localStorage.getItem("1hw_avatar");
 
-if(user !== "anon"){
-  document.getElementById("userBox").innerHTML =
-    `<img src="${avatar}" width="40" style="border-radius:50%"> ${user}`;
+// UI FIX
+const loginBtn = document.getElementById("loginBtn");
+const userBox = document.getElementById("userBox");
+
+if(user){
+  loginBtn.style.display = "none";
+  userBox.innerHTML = `
+    <img src="${avatar}" width="30" style="border-radius:50%"> 
+    ${user} 
+    <span onclick="logout()" style="color:red;cursor:pointer;">logout</span>
+  `;
 }
 
+// SEND MESSAGE
 window.sendMsg = function(){
-  let msg = document.getElementById('msg').value;
+  if(!user){
+    alert("login first");
+    return;
+  }
+
+  let input = document.getElementById("msgInput");
+  let msg = input.value.trim();
   if(!msg) return;
-  push(ref(db,'chat'),{user,msg});
+
+  push(ref(db, "chat"), {
+    user: user,
+    text: msg
+  });
+
+  input.value = "";
 }
 
-onChildAdded(ref(db,'chat'), data=>{
-  let d = data.val();
-  document.getElementById('chatBox').innerHTML += `> ${d.user}: ${d.msg}<br>`;
+// RECEIVE REALTIME
+onChildAdded(ref(db, "chat"), (snapshot) => {
+  let data = snapshot.val();
+
+  let div = document.createElement("div");
+  div.className = "msg";
+  div.innerHTML = `<span class="user">${data.user}:</span> ${data.text}`;
+
+  document.getElementById("messages").appendChild(div);
 });
+
+// LOGOUT
+window.logout = function(){
+  localStorage.clear();
+  location.reload();
+}
 </script>
 
 </body>
